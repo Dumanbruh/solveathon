@@ -1,6 +1,30 @@
 from django.contrib import admin
 from django.utils.html import mark_safe
-from .models import SafetyAlert
+from .models import SafetyAlert, Worker, WorkerHealthMetrics, Zone
+
+
+@admin.register(Worker)
+class WorkerAdmin(admin.ModelAdmin):
+    list_display = ('worker_id', 'name', 'role', 'heart_rate', 'spo2', 'temp_c', 'last_updated')
+    list_filter = ('role',)
+    search_fields = ('name', 'worker_id')
+    readonly_fields = ('last_updated', 'created_at')
+
+
+@admin.register(WorkerHealthMetrics)
+class WorkerHealthMetricsAdmin(admin.ModelAdmin):
+    list_display = ('worker', 'timestamp', 'heart_rate', 'spo2', 'temp_c', 'safety_status', 'zone')
+    list_filter = ('zone', 'alert_panic', 'alert_fall', 'alert_fatigue', 'timestamp')
+    search_fields = ('worker__name',)
+    readonly_fields = ('timestamp',)
+    date_hierarchy = 'timestamp'
+
+
+@admin.register(Zone)
+class ZoneAdmin(admin.ModelAdmin):
+    list_display = ('name', 'zone_type', 'lat_min', 'lat_max', 'lon_min', 'lon_max')
+    list_filter = ('zone_type',)
+    search_fields = ('name',)
 
 
 @admin.register(SafetyAlert)
